@@ -33,4 +33,4 @@ def is_tensor(data: Array):
     elif isinstance(data, list):
         return False
     else:
-        raise ValueError(f"input is not an numeric variable or a list", data)
+        return False #raise ValueError(f"input is not an numeric variable or a list", data)
