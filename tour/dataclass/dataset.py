@@ -188,6 +188,8 @@ class Dataset:
         self._stimuli_dict:dict = {}
         self._records:List[DataRecord] = []
         self._preprocess_config = {}
+        self._stimuli_info = None
+        self._channel_info = None
     
     def copy(self):
         new_dataset = Dataset(
