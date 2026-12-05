@@ -13,10 +13,11 @@ def combine_stim_dict(*stimdicts):
                 data[ID][feat] = stimdict[ID][feat]
     return data
 
-def to_impulses(x:Array, timeinfo:Array, f:float, padding_s:float = 0):
+def to_impulses(x:Array, timeinfo:Array, f:float, padding_s:float = 0, to_int_method = 'round'):
     '''
     # align the vectors into impulses with specific sampling rate 
     '''
+    assert to_int_method in ['ceil', 'round']
     if is_tensor(x):
         assert is_tensor(timeinfo)
     else:
@@ -26,7 +27,10 @@ def to_impulses(x:Array, timeinfo:Array, f:float, padding_s:float = 0):
     secLen = endTimes[-1] + padding_s
     nDim = x.shape[0]
     if is_tensor(x):
-        nLen = torch.round(secLen * f).long()
+        if to_int_method == 'round':
+            nLen = torch.round(secLen * f).long()
+        else:
+            nLen = torch.ceil(secLen * f).long()
         out = torch.zeros((nDim, nLen), dtype=x.dtype)
         timeIndices = torch.round(startTimes * f).long()
     else:

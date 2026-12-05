@@ -182,7 +182,12 @@ class Dataset:
         self.name = name
         self.srate = srate
         self.stim_feat_filter:list = []
-        self.resp_chan_filter:list = []
+
+        # not general to use, if each record has unaligned channels
+        # also to relax the restriction on the shape of resp
+        # let the user decide logic on resp
+        # self.resp_chan_filter:list = [] 
+        
         self.stim_id_cond:str|None = None
         self.meta_info_filter:dict = {}
         self._stimuli_dict:dict = {}
@@ -190,6 +195,14 @@ class Dataset:
         self._preprocess_config = {}
         self._stimuli_info = None
         self._channel_info = None
+
+    @property
+    def channel_info(self):
+        return self._channel_info
+
+    @property
+    def stimuli_info(self):
+        return self._stimuli_info
     
     def copy(self):
         new_dataset = Dataset(
@@ -197,7 +210,7 @@ class Dataset:
             self.srate
         )
         new_dataset.stim_feat_filter = copy.deepcopy(self.stim_feat_filter)
-        new_dataset.resp_chan_filter = copy.deepcopy(self.resp_chan_filter)
+        # new_dataset.resp_chan_filter = copy.deepcopy(self.resp_chan_filter)
         new_dataset.stim_id_cond = copy.deepcopy(self.stim_id_cond)
         new_dataset.meta_info_filter = copy.deepcopy(self.meta_info_filter)
         new_dataset._stimuli_dict = self._stimuli_dict
@@ -262,13 +275,13 @@ class Dataset:
             new_stim_feat[i] = stim_feat[i]
         return new_stim_feat
     
-    def _filter_resp_chan(self, resp):
-        if len(self.resp_chan_filter) > 0:
-            idxArr = np.array(self.resp_chan_filter)
-            output = resp[idxArr,:]
-        else:
-            output = resp
-        return output
+    # def _filter_resp_chan(self, resp):
+    #     if False: #len(self.resp_chan_filter) > 0:
+    #         idxArr = np.array(self.resp_chan_filter)
+    #         output = resp[idxArr,:]
+    #     else:
+    #         output = resp
+    #     return output
 
     def __getitem__(self, idx):
         record:DataRecord = self.records[idx]
@@ -280,7 +293,7 @@ class Dataset:
             assert self.stim_id_cond is not None
             stim_id = stim_id[self.stim_id_cond]
         stim_feat = self._filter_stim_feat(self.stimuli_dict[stim_id])
-        data = self._filter_resp_chan(data)
+        # data = self._filter_resp_chan(data)
         return stim_feat, data, record.meta_info
     
     def __len__(self):
