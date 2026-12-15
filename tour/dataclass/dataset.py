@@ -193,8 +193,8 @@ class Dataset:
         self._stimuli_dict:dict = {}
         self._records:List[DataRecord] = []
         self._preprocess_config = {}
-        self._stimuli_info = None
-        self._channel_info = None
+        self._stimuli_info = {}
+        self._channel_info = []
 
     @property
     def channel_info(self):
